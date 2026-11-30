@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-crt-bg: #050a05;
+  --color-crt-green: #33ff66;
+  --color-crt-dim: #1f9940;
+  --color-crt-amber: #ffb000;
+
+  --font-mono: "JetBrains Mono", "VT323", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--color-crt-bg);
+    color: var(--color-crt-green);
+    font-family: var(--font-mono);
+  }
+}
+
+.crt-glow {
+  text-shadow: 0 0 6px rgba(51, 255, 102, 0.45), 0 0 14px rgba(51, 255, 102, 0.18);
+}
+
+.crt-glow-amber {
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.5), 0 0 12px rgba(255, 176, 0, 0.2);
+}
+
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.28) 3px,
+    rgba(0, 0, 0, 0.28) 4px
+  );
+}
+
+.crt-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(5, 10, 5, 0) 58%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 0.98;
+  }
+  50% {
+    opacity: 0.94;
+  }
+  75% {
+    opacity: 0.99;
+  }
+}
+
+@keyframes crt-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.crt-flicker {
+  animation: crt-flicker 0.14s infinite;
+}
+
+.crt-cursor {
+  animation: crt-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-flicker,
+  .crt-cursor {
+    animation: none;
+  }
+}

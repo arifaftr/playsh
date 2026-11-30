@@ -1,0 +1,34 @@
+[
+  {
+    "id": "local-01",
+    "title": "Cathode Drift (Local)",
+    "artist": "SIDE_B Archive",
+    "duration": 8,
+    "streamUrl": "/audio/cathode-drift.wav",
+    "mood": "CHILL"
+  },
+  {
+    "id": "local-02",
+    "title": "Subroutine 404 (Local)",
+    "artist": "SIDE_B Archive",
+    "duration": 8,
+    "streamUrl": "/audio/subroutine-404.wav",
+    "mood": "FOCUS"
+  },
+  {
+    "id": "local-03",
+    "title": "Late Shift (Local)",
+    "artist": "SIDE_B Archive",
+    "duration": 8,
+    "streamUrl": "/audio/late-shift.wav",
+    "mood": "SAD"
+  },
+  {
+    "id": "local-04",
+    "title": "Overclocked Pulse (Local)",
+    "artist": "SIDE_B Archive",
+    "duration": 8,
+    "streamUrl": "/audio/overclocked-pulse.wav",
+    "mood": "HYPE"
+  }
+]
