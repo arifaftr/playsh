@@ -38,7 +38,7 @@ const MAX_RESULTS = 30;
 const moodCache = new Map<MoodId, MoodCacheEntry>();
 
 function getAppName(): string {
-  return import.meta.env.VITE_AUDIUS_APP_NAME?.trim() || 'SIDE_B';
+  return import.meta.env.VITE_AUDIUS_APP_NAME?.trim() || 'PLAYSH';
 }
 
 function getAuthHeaders(): HeadersInit {

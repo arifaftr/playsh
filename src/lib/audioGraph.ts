@@ -6,7 +6,7 @@ export interface AudioGraph {
   analyser: AnalyserNode;
 }
 
-const GRAPH_CACHE_KEY = '__side_b_audio_graph_cache__';
+const GRAPH_CACHE_KEY = '__playsh_audio_graph_cache__';
 
 type GraphCache = WeakMap<HTMLAudioElement, AudioGraph>;
 

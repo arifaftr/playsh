@@ -3,11 +3,25 @@ import { getAudioElement } from '../lib/audio';
 import { ensureAudioGraph } from '../lib/audioGraph';
 import { usePlayerStore } from '../store/playerStore';
 
+interface PitchPreservingAudio extends HTMLAudioElement {
+  webkitPreservesPitch?: boolean;
+  mozPreservesPitch?: boolean;
+}
+
+function applyPlaybackRate(audio: HTMLAudioElement, rate: number): void {
+  const pitchAudio = audio as PitchPreservingAudio;
+  pitchAudio.preservesPitch = true;
+  pitchAudio.webkitPreservesPitch = true;
+  pitchAudio.mozPreservesPitch = true;
+  audio.playbackRate = rate;
+}
+
 export function useAudioEngine(): void {
   const queue = usePlayerStore((s) => s.queue);
   const currentIndex = usePlayerStore((s) => s.currentIndex);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const volume = usePlayerStore((s) => s.volume);
+  const playbackRate = usePlayerStore((s) => s.playbackRate);
 
   const setCurrentTime = usePlayerStore((s) => s.setCurrentTime);
   const setDuration = usePlayerStore((s) => s.setDuration);
@@ -18,8 +32,8 @@ export function useAudioEngine(): void {
 
   const currentTrack = currentIndex !== null ? queue[currentIndex] ?? null : null;
   const loadedUrlRef = useRef<string | null>(null);
+  const playbackRateRef = useRef<number>(playbackRate);
 
-  // Attach audio element event listeners once
   useEffect(() => {
     const audio = getAudioElement();
 
@@ -31,6 +45,7 @@ export function useAudioEngine(): void {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
       }
+      applyPlaybackRate(audio, playbackRateRef.current);
       setIsLoading(false);
     };
 
@@ -43,6 +58,7 @@ export function useAudioEngine(): void {
     };
 
     const handlePlaying = () => {
+      applyPlaybackRate(audio, playbackRateRef.current);
       setIsLoading(false);
       setIsPlaying(true);
       setError(null);
@@ -71,13 +87,17 @@ export function useAudioEngine(): void {
     };
   }, [setCurrentTime, setDuration, setIsPlaying, setIsLoading, setError, next]);
 
-  // Sync volume
   useEffect(() => {
     const audio = getAudioElement();
     audio.volume = volume;
   }, [volume]);
 
-  // Sync track source and play/pause state
+  useEffect(() => {
+    playbackRateRef.current = playbackRate;
+    const audio = getAudioElement();
+    applyPlaybackRate(audio, playbackRate);
+  }, [playbackRate]);
+
   useEffect(() => {
     const audio = getAudioElement();
 
@@ -95,6 +115,7 @@ export function useAudioEngine(): void {
       loadedUrlRef.current = currentTrack.streamUrl;
       audio.src = currentTrack.streamUrl;
       audio.load();
+      applyPlaybackRate(audio, playbackRateRef.current);
     }
 
     if (isPlaying) {
@@ -102,10 +123,10 @@ export function useAudioEngine(): void {
       if (context.state === 'suspended') {
         void context.resume();
       }
+      applyPlaybackRate(audio, playbackRateRef.current);
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Gracefully handle browser autoplay-policy rejections
           setIsPlaying(false);
           setIsLoading(false);
         });
@@ -115,4 +136,3 @@ export function useAudioEngine(): void {
     }
   }, [currentTrack, isPlaying, setIsPlaying, setIsLoading]);
 }
-

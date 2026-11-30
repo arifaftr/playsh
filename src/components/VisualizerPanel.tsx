@@ -3,7 +3,7 @@ import { usePlayerStore } from '../store/playerStore';
 import { VISUALIZER_MODES, type VisualizerMode } from './visualizer/types';
 import { VisualizerCanvas } from './visualizer/VisualizerCanvas';
 
-const MODE_STORAGE_KEY = 'side_b_visualizer_mode';
+const MODE_STORAGE_KEY = 'playsh_visualizer_mode';
 
 function loadSavedMode(): VisualizerMode {
   try {

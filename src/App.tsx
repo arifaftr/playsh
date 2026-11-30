@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CrtOverlay } from './components/CrtOverlay';
+import { DeckPanel } from './components/DeckPanel';
 import { Header } from './components/Header';
 import { Menu } from './components/Menu';
 import { MoodSelector } from './components/MoodSelector';
@@ -8,11 +9,13 @@ import { SearchInput } from './components/SearchInput';
 import { TrackList } from './components/TrackList';
 import { VisualizerPanel } from './components/VisualizerPanel';
 import { useAudioEngine } from './hooks/useAudioEngine';
+import { useLoopEngine } from './hooks/useLoopEngine';
 import { useBrowseStore } from './store/browseStore';
 import { usePlayerStore } from './store/playerStore';
 
 export function App() {
   useAudioEngine();
+  useLoopEngine();
 
   const initBrowse = useBrowseStore((s) => s.initBrowse);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
@@ -70,6 +73,7 @@ export function App() {
           </main>
         </div>
 
+        <DeckPanel />
         <PlayerBar />
       </div>
 

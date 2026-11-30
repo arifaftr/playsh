@@ -11,7 +11,7 @@ import type { Track } from '../types/track';
 export type BrowseStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type TrackSource = 'audius' | 'local';
 
-const MOOD_STORAGE_KEY = 'side_b_active_mood';
+const MOOD_STORAGE_KEY = 'playsh_active_mood';
 
 function loadSavedMood(): MoodId | null {
   try {

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { formatTime } from '../lib/format';
 import { usePlayerStore } from '../store/playerStore';
 
@@ -11,6 +11,67 @@ function buildAsciiBar(
   const clamped = Math.max(0, Math.min(1, ratio));
   const filled = Math.round(clamped * length);
   return filledChar.repeat(filled) + emptyChar.repeat(length - filled);
+}
+
+function renderProgressChars(
+  ratio: number,
+  length: number,
+  duration: number,
+  loopA: number | null,
+  loopB: number | null,
+): ReactNode {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const filledCount = Math.round(clamped * length);
+
+  const indexA =
+    duration > 0 && loopA !== null
+      ? Math.max(0, Math.min(length - 1, Math.round((loopA / duration) * (length - 1))))
+      : -1;
+  const indexB =
+    duration > 0 && loopB !== null
+      ? Math.max(0, Math.min(length - 1, Math.round((loopB / duration) * (length - 1))))
+      : -1;
+
+  if (indexA === -1 && indexB === -1) {
+    return '█'.repeat(filledCount) + '░'.repeat(length - filledCount);
+  }
+
+  const nodes: ReactNode[] = [];
+  for (let i = 0; i < length; i += 1) {
+    if (i === indexA && i === indexB) {
+      nodes.push(
+        <span key={i} className="text-crt-amber crt-glow-amber">
+          B
+        </span>,
+      );
+    } else if (i === indexA) {
+      nodes.push(
+        <span key={i} className="text-crt-amber crt-glow-amber">
+          A
+        </span>,
+      );
+    } else if (i === indexB) {
+      nodes.push(
+        <span key={i} className="text-crt-amber crt-glow-amber">
+          B
+        </span>,
+      );
+    } else {
+      const inLoopRange =
+        indexA !== -1 && indexB !== -1 && i > indexA && i < indexB;
+      const char = i < filledCount ? '█' : '░';
+      nodes.push(
+        inLoopRange ? (
+          <span key={i} className="text-crt-amber/80">
+            {char}
+          </span>
+        ) : (
+          char
+        ),
+      );
+    }
+  }
+  return nodes;
 }
 
 interface VolumeSliderProps {
@@ -77,6 +138,8 @@ export function PlayerBar() {
   const currentTime = usePlayerStore((s) => s.currentTime);
   const duration = usePlayerStore((s) => s.duration);
   const volume = usePlayerStore((s) => s.volume);
+  const loopA = usePlayerStore((s) => s.loopA);
+  const loopB = usePlayerStore((s) => s.loopB);
 
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const next = usePlayerStore((s) => s.next);
@@ -86,8 +149,6 @@ export function PlayerBar() {
 
   const currentTrack = currentIndex !== null ? queue[currentIndex] ?? null : null;
   const progressRatio = duration > 0 ? currentTime / duration : 0;
-  const desktopBar = buildAsciiBar(progressRatio, 20, '█', '░');
-  const mobileBar = buildAsciiBar(progressRatio, 10, '█', '░');
 
   const handleSeekClick = (e: MouseEvent<HTMLDivElement>) => {
     if (duration <= 0) {
@@ -188,8 +249,12 @@ export function PlayerBar() {
               onKeyDown={handleSeekKeyDown}
               className="cursor-pointer select-none px-0.5 text-crt-green crt-glow focus:outline-none focus-visible:ring-1 focus-visible:ring-crt-green"
             >
-              <span className="hidden sm:inline">[{desktopBar}]</span>
-              <span className="sm:hidden">[{mobileBar}]</span>
+              <span className="hidden sm:inline">
+                [{renderProgressChars(progressRatio, 20, duration, loopA, loopB)}]
+              </span>
+              <span className="sm:hidden">
+                [{renderProgressChars(progressRatio, 10, duration, loopA, loopB)}]
+              </span>
             </div>
             <span>{formatTime(duration)}</span>
           </div>
